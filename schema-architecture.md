@@ -1,49 +1,13 @@
 # Smart Clinic - Schema & Architecture
 
 ## Section 1: Architecture Summary
-Smart Clinic is a web application for managing clinic operations. It uses a 3-layer architecture. The user interacts with the presentation layer through browser. The business logic layer handles appointment booking, doctor availability and prescription rules. The data access layer connects to the database using JDBC/JPA and performs CRUD operations. This separation makes the app easy to maintain and scale.
+This Spring Boot application uses both MVC and REST controllers. Thymeleaf templates are used for the Admin and Doctor dashboards, while REST APIs serve all other modules. The application interacts with two databases - MySQL (for patient, doctor, appointment, and admin data) and MongoDB (for prescriptions). All controllers route requests through a common service layer, which in turn delegates to the appropriate repositories. MySQL uses JPA entities while MongoDB uses document models.
 
-## Section 2: How Data and Control Move Through the System
-1. User opens Smart Clinic app in browser and sends a request
-2. Controller receives the request and validates the input
-3. Controller calls the Service layer for business logic
-4. Service layer checks rules like doctor availability and appointment time
-5. Service layer calls the Repository / DAO layer
-6. Repository executes SQL query on the database and gets result
-7. Result goes back Service -> Controller -> User screen as confirmation
-
-## Section 3: Database Schema
-
-### Table: patients
-- patient_id INT, PK, Auto Increment
-- name VARCHAR(100)
-- age INT
-- gender VARCHAR(10)
-- phone VARCHAR(15)
-- email VARCHAR(100)
-
-### Table: doctors
-- doctor_id INT, PK, Auto Increment
-- name VARCHAR(100)
-- specialization VARCHAR(100)
-- phone VARCHAR(15)
-- email VARCHAR(100)
-
-### Table: appointments
-- appointment_id INT, PK, Auto Increment
-- patient_id INT, FK -> patients
-- doctor_id INT, FK -> doctors
-- appointment_date DATE
-- status VARCHAR(20)
-
-### Table: prescriptions
-- prescription_id INT, PK, Auto Increment
-- appointment_id INT, FK -> appointments
-- medicine VARCHAR(200)
-- dosage VARCHAR(100)
-- notes TEXT
-
-## Section 4: Relationships
-- One Patient can have Many Appointments
-- One Doctor can have Many Appointments
-- One Appointment has One Prescription
+## Section 2: Numbered Flow of Data and Control
+1. User accesses AdminDashboard or Appointment pages via Thymeleaf or REST API.
+2. The action is routed to the appropriate Thymeleaf or REST controller.
+3. The controller calls the service layer for business logic.
+4. The service layer checks rules like doctor availability before scheduling appointment.
+5. The service layer calls the Repository layer - MySQL Repositories or MongoDB Repository.
+6. Repository interacts with MySQL or MongoDB. Data is mapped into JPA entities (@Entity) and document models (@Document).
+7. Finally, bound models are used - In MVC flow models go to Thymeleaf templates to render HTML, in REST flow models are serialized into JSON.
